@@ -8,6 +8,9 @@
 
 namespace gompeicv::lens {
 
+// fx, fy, cx and cy. The distortion coefficients come after them.
+inline constexpr Eigen::Index kCameraMatrixParameterCount = 4;
+
 // How one picture's errors change with the free intrinsics and with its board pose.
 struct LinearView {
   Eigen::MatrixXd intrinsics;  // a column per free intrinsic

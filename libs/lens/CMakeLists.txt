@@ -21,6 +21,7 @@ add_library(
   src/solver/cost.cpp
   src/solver/damped_step.cpp
   src/solver/degenerate.cpp
+  src/solver/fit.cpp
   src/solver/opencv_solver.cpp
   src/uncertainty/remainder.cpp
   src/uncertainty/uncertainty.cpp
@@ -45,6 +46,7 @@ if(GOMPEICV_TESTS)
     tests/unprojection_test.cpp
     tests/solver/cost_test.cpp
     tests/solver/damped_step_test.cpp
+    tests/solver/fit_test.cpp
     tests/solver/solver_test.cpp
     tests/support/board_corners.cpp
     tests/support/board_corners_test.cpp

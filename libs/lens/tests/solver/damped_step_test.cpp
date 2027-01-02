@@ -17,6 +17,7 @@
 #include "gompeicv/lens/lens_model.hpp"
 #include "gompeicv/lens/solver/solver.hpp"
 #include "solver/cost.hpp"
+#include "solver/fit.hpp"
 #include "support/board_corners.hpp"
 #include "uncertainty/remainder.hpp"
 #include "uncertainty/view_information.hpp"
@@ -86,28 +87,6 @@ LinearFit fitOf(const Scene& scene, const std::vector<Eigen::Index>& freeColumns
 Step stepOf(const Scene& scene, const std::vector<Eigen::Index>& freeColumns,
             const double priorWeight, const double damping) {
   return dampedStep(fitOf(scene, freeColumns, priorWeight), damping);
-}
-
-SolverSolution moved(const SolverSolution& from, const Step& step) {
-  SolverSolution to = from;
-  to.intrinsics.fx += step.intrinsics[0];
-  to.intrinsics.fy += step.intrinsics[1];
-  to.intrinsics.cx += step.intrinsics[2];
-  to.intrinsics.cy += step.intrinsics[3];
-  std::visit(
-      [&step]<typename Distortion>(Distortion& distortion) {
-        std::vector<double> coefficients = distortion.distortionCoefficients();
-        for (std::size_t i = 0; i < coefficients.size(); ++i) {
-          coefficients[i] += step.intrinsics[4 + static_cast<Eigen::Index>(i)];
-        }
-        distortion = Distortion::fromCoefficients(coefficients);
-      },
-      to.intrinsics.distortion);
-  for (std::size_t i = 0; i < to.poses.size(); ++i) {
-    to.poses[i].rotation += step.poses[i].head<3>();
-    to.poses[i].translation += step.poses[i].tail<3>();
-  }
-  return to;
 }
 
 // The same step the slow way: every parameter in one big matrix, without taking the poses out.
@@ -226,7 +205,7 @@ TEST(DampedStep, TakesMostOfTheErrorAway) {
   for (const Scene& scene : scenes()) {
     SCOPED_TRACE(scene.name);
     const Step step = stepOf(scene, freeColumnsOf(scene.model), 0.0, 0.0);
-    EXPECT_LT(cost(scene.input, moved(scene.start, step), 0.0),
+    EXPECT_LT(cost(scene.input, applyStep(scene.start, step), 0.0),
               0.05 * cost(scene.input, scene.start, 0.0));
   }
 }

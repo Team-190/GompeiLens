@@ -12,7 +12,6 @@
 namespace gompeicv::lens {
 namespace {
 
-constexpr Eigen::Index kCameraMatrixParameterCount = 4;  // fx, fy, cx, cy
 constexpr Eigen::Index kPoseParameterCount = 6;
 
 // The x that makes |matrix x - target| smallest.
